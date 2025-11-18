@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id       Int       @id @default(autoincrement())
+  name     String?   @db.VarChar(255)
+  email    String    @unique @db.VarChar(255)
+  password String    @db.VarChar(255)
+  tCoupons TCoupon[] @relation("UsersOnTCoupons")
+  cCoupons CCoupon[] @relation("UsersOnCCoupons")
+}
+
+model TCoupon {
+  id               Int      @id @default(autoincrement())
+  code             String   @unique @db.VarChar(100)
+  discount         Float
+  couponType       String   @db.VarChar(50)
+  expiration       DateTime
+  redemptions      Int      @default(0)
+  redemptionsLimit Int      @default(1)
+  isActive         Boolean  @default(true)
+  users            User[]   @relation("UsersOnTCoupons")
+}
+
+model CCoupon {
+  id          Int     @id @default(autoincrement())
+  code        String  @unique @db.VarChar(100)
+  discount    Float
+  couponType  String  @db.VarChar(50)
+  expiration  DateTime
+  redemptions Int     @default(0)
+  isActive    Boolean @default(true)
+  isRedeemed  Boolean @default(false)
+  users       User[]  @relation("UsersOnCCoupons")
+}
+
